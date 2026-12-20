@@ -1,0 +1,19 @@
+<!--
+  Value converters shared by views and by ControlTemplates. They must live in a dictionary that is
+  merged into Controls.xaml as well as App.xaml: a {StaticResource} inside a ControlTemplate resolves
+  against the template's own resource scope, NOT against App.xaml's own resource entries. Declaring
+  converters only in App.xaml made every view with a QikDataGrid fail with
+  "Cannot find resource named 'VisibleWhen'" in FrameworkTemplate.LoadTemplateXaml during Measure.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:Nexora.Desktop.Controls">
+  <controls:VisibleWhenConverter x:Key="VisibleWhen" />
+  <controls:EmptyToVisibleConverter x:Key="VisibleWhenEmpty" />
+  <controls:HasTextConverter x:Key="HasText" />
+  <controls:InverseBoolConverter x:Key="Inverse" />
+  <controls:AllTrueToVisibilityConverter x:Key="AllTrue" />
+  <controls:DepthIndentConverter x:Key="DepthIndent" />
+  <controls:IsNullConverter x:Key="IsNull" />
+  <controls:IndianAmountConverter x:Key="Amount" />
+</ResourceDictionary>

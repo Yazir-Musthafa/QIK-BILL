@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Threading;
 using Nexora.Application.Formatting;
 using Nexora.Application.Preferences;
+using Serilog;
 
 namespace Nexora.Desktop.Controls;
 
@@ -131,7 +132,9 @@ public class QikDataGrid : DataGrid
         try { action(); }
         catch (Exception exception)
         {
-            System.Diagnostics.Debug.WriteLine($"QikDataGrid.{operation}: {exception}");
+            // A contained failure still needs to be visible in the Windows log, otherwise the
+            // table silently loses its filter/footer and nobody can tell why.
+            Serilog.Log.Warning("Data table {Operation} failed but was contained: {Exception}", operation, exception.ToString());
         }
     }
 

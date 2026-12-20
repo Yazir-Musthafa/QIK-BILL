@@ -6,6 +6,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:Nexora.Desktop.Controls">
   <ResourceDictionary.MergedDictionaries>
+    <!-- Converters used by the ControlTemplates in this dictionary must resolve here, not only in App.xaml. -->
+    <ResourceDictionary Source="/QIKSuite;component/Themes/Converters.xaml" />
     <ResourceDictionary Source="/QIKSuite;component/Themes/Typography.xaml" />
   </ResourceDictionary.MergedDictionaries>
 
