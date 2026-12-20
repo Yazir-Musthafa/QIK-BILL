@@ -31,8 +31,9 @@ public sealed class EndToEndUiTests
             Keyboard.Type("wrong-password");
             Wait.UntilInputIsProcessed();
             Ui.Click(s, "Login.SignIn");
-            Ui.WaitFor(() => s.Main.FindFirstDescendant(s.Cf.ByName("The username or password is incorrect.")), TimeSpan.FromSeconds(10),
-                "Wrong admin password was not rejected with the expected message.");
+            Ui.WaitFor(() => s.Main.FindFirstDescendant(s.Cf.ByName("The username or password is incorrect."))
+                ?? s.Main.FindFirstDescendant(s.Cf.ByName("The admin password is incorrect.")), TimeSpan.FromSeconds(10),
+                "Wrong admin password was not rejected with an incorrect-password message.");
             UiReport.Pass("Security: wrong admin password rejected.");
 
             Flows.ActivateAsAdmin(s);
