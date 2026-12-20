@@ -1,3 +1,8 @@
+using System.IO;
+using System.Linq;
+using FlaUI.Core.Input;
+using FlaUI.Core.WindowsAPI;
+using FlaUI.Core.Tools;
 using Xunit;
 
 namespace Nexora.Desktop.UiTests;
@@ -7,19 +12,36 @@ public sealed class EndToEndUiTests
     [Fact(DisplayName = "Published app: setup, activate, navigate all screens, create data, relaunch persists")]
     public void FullUiWorkflow()
     {
-        if (!OperatingSystem.IsWindows()) return; // runs on Windows CI; skipped elsewhere
+        if (!System.OperatingSystem.IsWindows()) return; // runs on Windows CI; skipped elsewhere
         var name = "full-ui-workflow";
         using var s = Ui.Launch(name);
         try
         {
             Flows.CompleteSetup(s);
+            UiReport.Pass("Setup wizard completed on published exe (company + owner account created).");
             Ui.Screenshot(s, name + "-after-setup");
 
+            // Negative check: wrong admin password must not open admin console.
+            Ui.ById(s, "Login.Username", TimeSpan.FromSeconds(30));
+            Ui.SetTextById(s, "Login.Username", "admin");
+            var wrongPwd = Ui.ById(s, "Login.Password");
+            wrongPwd.Click();
+            Wait.UntilInputIsProcessed();
+            Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
+            Keyboard.Type("wrong-password");
+            Wait.UntilInputIsProcessed();
+            Ui.Click(s, "Login.SignIn");
+            Ui.WaitFor(() => s.Main.FindFirstDescendant(s.Cf.ByName("The username or password is incorrect.")), TimeSpan.FromSeconds(10),
+                "Wrong admin password was not rejected with the expected message.");
+            UiReport.Pass("Security: wrong admin password rejected.");
+
             Flows.ActivateAsAdmin(s);
+            UiReport.Pass("Admin activation completed (admin/admin@0987) and installation became Active.");
             Ui.Screenshot(s, name + "-after-activation");
 
             Flows.SignIn(s, "owner", "Owner@12345");
             Ui.AssertNoCrash(s);
+            UiReport.Pass("Owner sign-in succeeded after activation.");
             Ui.Screenshot(s, name + "-signed-in");
 
             // Navigate every available sidebar destination.
@@ -103,8 +125,19 @@ public sealed class EndToEndUiTests
             Assert.True(failed.Count == 0, "Navigation failures:\n" + string.Join("\n", failed));
             Assert.Equal(nav.Length, opened.Count);
         }
-        catch
+        catch (Exception ex)
         {
+            UiReport.Fail("End-to-end workflow", ex);
+            try
+            {
+                // Capture current window title / visible names for diagnosis.
+                var names = s.Main.FindAllDescendants()
+                    .Select(e => { try { return e.AutomationId + "|" + e.Name + "|" + e.ControlType; } catch { return "?"; } })
+                    .Where(x => !string.IsNullOrWhiteSpace(x) && x != "||")
+                    .Take(120);
+                File.WriteAllLines(Path.Combine(s.ArtifactsDir, name + "-ui-tree.txt"), names);
+            }
+            catch { }
             Ui.Screenshot(s, name + "-failure");
             Ui.SaveLogs(s, name);
             throw;

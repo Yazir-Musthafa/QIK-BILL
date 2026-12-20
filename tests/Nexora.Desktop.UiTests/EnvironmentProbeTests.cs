@@ -7,7 +7,7 @@ public sealed class EnvironmentProbeTests
     [Fact(DisplayName = "Windows desktop is interactive and UIA3 can see the desktop")]
     public void WindowsDesktopIsAvailable()
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!System.OperatingSystem.IsWindows()) return;
         Assert.True(Environment.UserInteractive, "GitHub runner is not an interactive Windows session; FlaUI cannot drive the GUI here.");
         using var automation = new FlaUI.UIA3.UIA3Automation();
         var desktop = automation.GetDesktop();

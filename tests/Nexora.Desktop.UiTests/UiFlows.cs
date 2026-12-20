@@ -12,45 +12,65 @@ internal static class Flows
     {
         Ui.ClickName(s, "Register new customer", TimeSpan.FromSeconds(30));
         Ui.SetTextById(s, "Setup.CompanyName", "UI Test Company");
-        // State combo: pick first non-empty item via keyboard/name.
+
         var state = Ui.ById(s, "Setup.State").AsComboBox();
         state.Expand();
         Wait.UntilInputIsProcessed(TimeSpan.FromMilliseconds(300));
-        var stateIndex = state.Items.Select((item, pos) => (item, pos)).FirstOrDefault(x => x.item.Text.Contains("Karnataka", StringComparison.OrdinalIgnoreCase)).pos;
-        if (stateIndex < 0) stateIndex = state.Items.Select((item, pos) => (item, pos)).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x.item.Text)).pos;
-        Assert.True(stateIndex >= 0, "No state option was available.");
-        state.Select(stateIndex);
-        Wait.UntilInputIsProcessed(TimeSpan.FromMilliseconds(200));
+        var items = state.Items;
+        var idx = Array.FindIndex(items, i => i.Text.Contains("Karnataka", StringComparison.OrdinalIgnoreCase));
+        if (idx < 0) idx = Array.FindIndex(items, i => !string.IsNullOrWhiteSpace(i.Text) && !i.Text.Contains("not set", StringComparison.OrdinalIgnoreCase));
+        Assert.True(idx >= 0, "No state option was available.");
+        state.Select(idx);
+        Wait.UntilInputIsProcessed(TimeSpan.FromMilliseconds(300));
+        Ui.Screenshot(s, "setup-company-filled");
 
         Ui.Click(s, "Setup.Next");
+        Ui.ById(s, "Setup.DisplayName", TimeSpan.FromSeconds(15)); // confirm moved to admin step
+        Ui.Screenshot(s, "setup-admin-step");
 
         Ui.SetTextById(s, "Setup.DisplayName", "Test Owner");
         Ui.SetTextById(s, "Setup.Username", "owner");
-        Ui.ById(s, "Setup.Password").Focus();
+        var pwd = Ui.ById(s, "Setup.Password");
+        pwd.Click();
+        Wait.UntilInputIsProcessed();
+        Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
         Keyboard.Type("Owner@12345");
         Wait.UntilInputIsProcessed();
-        Ui.ById(s, "Setup.ConfirmPassword").Focus();
+        var confirm = Ui.ById(s, "Setup.ConfirmPassword");
+        confirm.Click();
+        Wait.UntilInputIsProcessed();
+        Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
         Keyboard.Type("Owner@12345");
         Wait.UntilInputIsProcessed();
+        Ui.Screenshot(s, "setup-admin-filled");
 
         Ui.Click(s, "Setup.Next");
+        Ui.ById(s, "Setup.Finish", TimeSpan.FromSeconds(15)); // confirm moved to review step
+        Ui.Screenshot(s, "setup-review-step");
         Ui.Click(s, "Setup.Finish", TimeSpan.FromSeconds(20));
 
         // After setup, activation is required; admin must activate.
         Ui.ByName(s, "Sign in", TimeSpan.FromSeconds(30));
+        Ui.Screenshot(s, "setup-complete-login");
     }
 
     public static void ActivateAsAdmin(UiSession s)
     {
+        Ui.ById(s, "Login.Username", TimeSpan.FromSeconds(30));
         Ui.SetTextById(s, "Login.Username", "admin");
-        Ui.ById(s, "Login.Password").Focus();
+        var pwd = Ui.ById(s, "Login.Password");
+        pwd.Click();
+        Wait.UntilInputIsProcessed();
+        Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
         Keyboard.Type("admin@0987");
         Wait.UntilInputIsProcessed();
         Ui.Click(s, "Login.SignIn");
         Ui.ByName(s, "QIK Suite · Admin", TimeSpan.FromSeconds(30));
+        Ui.Screenshot(s, "admin-console");
         Ui.SetTextById(s, "Admin.Note", "Automated UI test activation");
         Ui.Click(s, "Admin.Activate");
         Ui.WaitFor(() => Ui.ByNameMaybe(s, "Active", TimeSpan.FromSeconds(1)), TimeSpan.FromSeconds(20), "Activation status did not become Active.");
+        Ui.Screenshot(s, "admin-activated");
         Ui.Click(s, "Admin.SignOut");
         Ui.ByName(s, "Sign in", TimeSpan.FromSeconds(20));
     }
