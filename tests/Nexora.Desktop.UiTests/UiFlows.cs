@@ -78,7 +78,7 @@ internal static class Flows
     public static void SignIn(UiSession s, string user, string password)
     {
         // A previous authenticated session can resume after relaunch; that is itself valid.
-        if (Ui.ByIdMaybe(s, "Shell.Root", TimeSpan.FromSeconds(3)) is not null) return;
+        if (Ui.ByIdMaybe(s, "Shell.Nav", TimeSpan.FromSeconds(3)) is not null) return;
         Ui.ById(s, "Login.Username", TimeSpan.FromSeconds(30));
         Ui.SetTextById(s, "Login.Username", user);
         Ui.ById(s, "Login.Password").Focus();
@@ -86,7 +86,7 @@ internal static class Flows
         Keyboard.Type(password);
         Wait.UntilInputIsProcessed();
         Ui.Click(s, "Login.SignIn");
-        Ui.ById(s, "Shell.Root", TimeSpan.FromSeconds(40));
+        Ui.ById(s, "Shell.Nav", TimeSpan.FromSeconds(40));
     }
 
     public static void OpenNav(UiSession s, string label)
