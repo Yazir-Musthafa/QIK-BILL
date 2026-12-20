@@ -4,7 +4,7 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel MaxWidth="900" Margin="24" HorizontalAlignment="Stretch">
       <DockPanel>
-        <Button Content="Sign out of admin" Command="{Binding SignOutCommand}" DockPanel.Dock="Right" />
+        <Button Content="Sign out of admin" Command="{Binding SignOutCommand}" DockPanel.Dock="Right" AutomationProperties.AutomationId="Admin.SignOut" />
         <TextBlock Text="QIK Suite · Admin" Style="{StaticResource Text.Title}" />
       </DockPanel>
       <TextBlock Text="Manage activation on this computer. One activation covers this customer's installation and all its staff logins."
@@ -23,9 +23,9 @@
             </DataTemplate></ItemsControl.ItemTemplate>
           </ItemsControl>
           <TextBlock Text="Reason (for example, payment received or payment pending)" Style="{StaticResource Text.Label}" Margin="0,16,0,4" />
-          <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" AutomationProperties.Name="Activation change reason" />
+          <TextBox Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" MaxLength="500" AutomationProperties.Name="Activation change reason" AutomationProperties.AutomationId="Admin.Note" />
           <WrapPanel Margin="0,16,0,0">
-            <Button Content="Activate / Reactivate" Command="{Binding ActivateCommand}" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" />
+            <Button Content="Activate / Reactivate" Command="{Binding ActivateCommand}" Style="{StaticResource Button.Primary}" Margin="0,0,8,0" AutomationProperties.AutomationId="Admin.Activate" />
             <Button Content="Suspend installation" Command="{Binding SuspendCommand}" Margin="0,0,8,0" />
             <Button Content="Refresh" Command="{Binding RefreshCommand}" />
           </WrapPanel>

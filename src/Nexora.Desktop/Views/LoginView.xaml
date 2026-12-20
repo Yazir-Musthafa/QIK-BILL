@@ -12,25 +12,25 @@
           <TextBlock Text="{Binding ActivationMessage}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,16" />
           <TextBlock Text="Username" Style="{StaticResource Text.Label}" />
           <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" MaxLength="32"
-                   controls:Behaviors.FocusOnVisible="True" AutomationProperties.Name="Username" />
+                   controls:Behaviors.FocusOnVisible="True" AutomationProperties.Name="Username" AutomationProperties.AutomationId="Login.Username" />
 
           <TextBlock Text="Password" Style="{StaticResource Text.Label}" Margin="0,16,0,4" />
           <PasswordBox x:Name="PasswordInput" PasswordChanged="OnPasswordChanged" MaxLength="128"
                        controls:FieldAssist.HasError="{Binding Error, Converter={StaticResource HasText}}"
-                       AutomationProperties.Name="Password" />
+                       AutomationProperties.Name="Password" AutomationProperties.AutomationId="Login.Password" />
 
           <TextBlock Text="{Binding Error}" Style="{StaticResource Text.Error}" Margin="0,8,0,0"
                      Visibility="{Binding Error, Converter={StaticResource VisibleWhen}}"
                      AutomationProperties.LiveSetting="Assertive" />
 
           <Button Content="Sign in" Style="{StaticResource Button.Primary}" IsDefault="True" Margin="0,20,0,0"
-                  HorizontalAlignment="Stretch" Command="{Binding SignInCommand}" />
+                  HorizontalAlignment="Stretch" Command="{Binding SignInCommand}" AutomationProperties.AutomationId="Login.SignIn" />
         </StackPanel>
       </Border>
 
       <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0" TextWrapping="Wrap"
                  Text="Forgot your password? Ask your administrator to reset it." />
-      <Button Content="Register new customer" Command="{Binding RegisterCommand}" Visibility="{Binding CanRegister, Converter={StaticResource VisibleWhen}}" HorizontalAlignment="Left" Margin="0,12,0,0" />
+      <Button Content="Register new customer" Command="{Binding RegisterCommand}" Visibility="{Binding CanRegister, Converter={StaticResource VisibleWhen}}" HorizontalAlignment="Left" Margin="0,12,0,0" AutomationProperties.AutomationId="Login.Register" />
     </StackPanel>
   </Grid>
 </UserControl>

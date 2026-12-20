@@ -40,7 +40,13 @@ public partial class App : System.Windows.Application
             }
 
             // Creates %LocalAppData%\QIKSuite, copying data across from the pre-rename Nexora folder if needed.
-            var data = DataDirectory.Prepare(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            // QIKSUITE_DATA_DIR is used by automated UI tests to keep runs isolated from real user data.
+            var appDataRoot = Environment.GetEnvironmentVariable("QIKSUITE_DATA_DIR");
+            var data = string.IsNullOrWhiteSpace(appDataRoot)
+                ? DataDirectory.Prepare(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))
+                : new DataDirectoryResult(System.IO.Path.GetFullPath(appDataRoot),
+                    System.IO.Path.Combine(System.IO.Path.GetFullPath(appDataRoot), DataDirectory.DatabaseFileName), false);
+            if (!string.IsNullOrWhiteSpace(appDataRoot)) Directory.CreateDirectory(data.Path);
             var dataDirectory = data.Path;
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Information()

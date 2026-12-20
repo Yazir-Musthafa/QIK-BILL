@@ -10,7 +10,7 @@
     </CollectionViewSource>
   </UserControl.Resources>
 
-  <Grid IsEnabled="{Binding Backups.IsRestoring, Converter={StaticResource Inverse}}">
+  <Grid AutomationProperties.AutomationId="Shell.Root" IsEnabled="{Binding Backups.IsRestoring, Converter={StaticResource Inverse}}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
       <ColumnDefinition Width="*" />
@@ -30,7 +30,7 @@
 
         <ListBox ItemsSource="{Binding Source={StaticResource NavSource}}" SelectedItem="{Binding SelectedNavItem}"
                  ItemContainerStyle="{StaticResource NavItem}" KeyboardNavigation.TabNavigation="Once"
-                 AutomationProperties.Name="Navigation" Padding="0,0,0,8">
+                 AutomationProperties.Name="Navigation" AutomationProperties.AutomationId="Shell.Nav" Padding="0,0,0,8">
           <ListBox.GroupStyle>
             <GroupStyle>
               <GroupStyle.HeaderTemplate>

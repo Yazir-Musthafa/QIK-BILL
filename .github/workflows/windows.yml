@@ -32,7 +32,7 @@ jobs:
       - name: Build, test, publish and package (unsigned)
         shell: pwsh
         run: |
-          ./scripts/release.ps1 -Version 0.10.5
+          ./scripts/release.ps1 -Version 0.10.6
 
       - name: Smoke test every WPF view on an STA thread
         shell: pwsh
@@ -42,10 +42,20 @@ jobs:
         shell: pwsh
         run: ./scripts/smoke-test.ps1
 
+      - name: Real UI automation (FlaUI/UIA3) on published app
+        shell: pwsh
+        env:
+          QIK_UI_EXE: ${{ github.workspace }}\artifacts\publish\win-x64\QIKSuite.exe
+          QIK_UI_ARTIFACTS: ${{ github.workspace }}\artifacts\ui-tests
+        run: |
+          New-Item -ItemType Directory -Force artifacts/ui-tests | Out-Null
+          dotnet test tests/Nexora.Desktop.UiTests/Nexora.Desktop.UiTests.csproj --configuration Release --logger "trx;LogFileName=ui-tests.trx" --results-directory artifacts/test-results
+
+
       - name: Install, start, uninstall
         shell: pwsh
         run: |
-          $installer = Get-Item artifacts/installer/QIKSuite-Setup-0.10.5.exe
+          $installer = Get-Item artifacts/installer/QIKSuite-Setup-0.10.6.exe
           $p = Start-Process $installer.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER','/LOG=artifacts/installer/install.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Installer exit code $($p.ExitCode)" }
           $exe = Join-Path $env:LOCALAPPDATA 'Programs\QIK Suite\QIKSuite.exe'
@@ -75,6 +85,14 @@ jobs:
         with:
           name: test-results
           path: artifacts/test-results
+
+      - name: Upload UI screenshots, logs and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-tests
+          path: artifacts/ui-tests
+          if-no-files-found: warn
 
       - name: Upload installer
         if: success()

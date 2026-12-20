@@ -66,7 +66,7 @@
               <TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
                        controls:Behaviors.FocusOnVisible="{Binding IsCompanyStep}"
                        controls:FieldAssist.HasError="{Binding CompanyNameError, Converter={StaticResource HasText}}"
-                       AutomationProperties.Name="Company name" />
+                       AutomationProperties.Name="Company name" AutomationProperties.AutomationId="Setup.CompanyName" />
               <TextBlock Text="{Binding CompanyNameError}" Style="{StaticResource Text.Error}"
                          Visibility="{Binding CompanyNameError, Converter={StaticResource VisibleWhen}}" />
 
@@ -74,7 +74,7 @@
               <ComboBox ItemsSource="{Binding States}" SelectedItem="{Binding SelectedState}" IsTextSearchEnabled="True"
                         TextSearch.TextPath="Name" MaxDropDownHeight="320"
                         controls:FieldAssist.HasError="{Binding StateError, Converter={StaticResource HasText}}"
-                        AutomationProperties.Name="State" />
+                        AutomationProperties.Name="State" AutomationProperties.AutomationId="Setup.State" />
               <TextBlock Text="{Binding StateError}" Style="{StaticResource Text.Error}"
                          Visibility="{Binding StateError, Converter={StaticResource VisibleWhen}}" />
               <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
@@ -84,7 +84,7 @@
               <ComboBox ItemsSource="{Binding FinancialYears}" SelectedItem="{Binding SelectedFinancialYear}"
                         DisplayMemberPath="Label" Width="160" HorizontalAlignment="Left"
                         controls:FieldAssist.HasError="{Binding FinancialYearError, Converter={StaticResource HasText}}"
-                        AutomationProperties.Name="First financial year" />
+                        AutomationProperties.Name="First financial year" AutomationProperties.AutomationId="Setup.FinancialYear" />
               <TextBlock Text="{Binding FinancialYearError}" Style="{StaticResource Text.Error}"
                          Visibility="{Binding FinancialYearError, Converter={StaticResource VisibleWhen}}" />
               <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0" Text="1 April to 31 March." />
@@ -98,14 +98,14 @@
               <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" MaxLength="80"
                        controls:Behaviors.FocusOnVisible="{Binding IsAdministratorStep}"
                        controls:FieldAssist.HasError="{Binding DisplayNameError, Converter={StaticResource HasText}}"
-                       AutomationProperties.Name="Full name" />
+                       AutomationProperties.Name="Full name" AutomationProperties.AutomationId="Setup.DisplayName" />
               <TextBlock Text="{Binding DisplayNameError}" Style="{StaticResource Text.Error}"
                          Visibility="{Binding DisplayNameError, Converter={StaticResource VisibleWhen}}" />
 
               <TextBlock Text="Username" Style="{StaticResource Text.Label}" Margin="0,16,0,4" />
               <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" MaxLength="32"
                        controls:FieldAssist.HasError="{Binding UsernameError, Converter={StaticResource HasText}}"
-                       AutomationProperties.Name="Username" />
+                       AutomationProperties.Name="Username" AutomationProperties.AutomationId="Setup.Username" />
               <TextBlock Text="{Binding UsernameError}" Style="{StaticResource Text.Error}"
                          Visibility="{Binding UsernameError, Converter={StaticResource VisibleWhen}}" />
 
@@ -119,13 +119,13 @@
                   <TextBlock Text="Password" Style="{StaticResource Text.Label}" />
                   <PasswordBox x:Name="PasswordInput" PasswordChanged="OnPasswordChanged" MaxLength="128"
                                controls:FieldAssist.HasError="{Binding PasswordError, Converter={StaticResource HasText}}"
-                               AutomationProperties.Name="Password" />
+                               AutomationProperties.Name="Password" AutomationProperties.AutomationId="Setup.Password" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
                   <TextBlock Text="Confirm password" Style="{StaticResource Text.Label}" />
                   <PasswordBox x:Name="ConfirmationInput" PasswordChanged="OnConfirmationChanged" MaxLength="128"
                                controls:FieldAssist.HasError="{Binding ConfirmationError, Converter={StaticResource HasText}}"
-                               AutomationProperties.Name="Confirm password" />
+                               AutomationProperties.Name="Confirm password" AutomationProperties.AutomationId="Setup.ConfirmPassword" />
                 </StackPanel>
               </Grid>
               <TextBlock Text="{Binding PasswordError}" Style="{StaticResource Text.Error}"
@@ -176,11 +176,11 @@
             <Button Content="Back to sign in" Command="{Binding CancelCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" />
             <DockPanel Margin="0,24,0,0" LastChildFill="False">
               <Button DockPanel.Dock="Left" Content="Back" Command="{Binding BackCommand}"
-                      Visibility="{Binding CanGoBack, Converter={StaticResource VisibleWhen}}" />
+                      Visibility="{Binding CanGoBack, Converter={StaticResource VisibleWhen}}" AutomationProperties.AutomationId="Setup.Back" />
               <Button DockPanel.Dock="Right" Content="Register and request activation" Style="{StaticResource Button.Primary}" IsDefault="True"
-                      Command="{Binding FinishCommand}" Visibility="{Binding IsReviewStep, Converter={StaticResource VisibleWhen}}" />
+                      Command="{Binding FinishCommand}" Visibility="{Binding IsReviewStep, Converter={StaticResource VisibleWhen}}" AutomationProperties.AutomationId="Setup.Finish" />
               <Button DockPanel.Dock="Right" Content="Next" Style="{StaticResource Button.Primary}" IsDefault="True"
-                      Command="{Binding NextCommand}" Visibility="{Binding IsReviewStep, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" />
+                      Command="{Binding NextCommand}" Visibility="{Binding IsReviewStep, Converter={StaticResource VisibleWhen}, ConverterParameter=invert}" AutomationProperties.AutomationId="Setup.Next" />
               <TextBlock DockPanel.Dock="Right" Text="Creating…" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,12,0"
                          Visibility="{Binding IsBusy, Converter={StaticResource VisibleWhen}}" />
             </DockPanel>
