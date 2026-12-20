@@ -39,7 +39,7 @@ public sealed class EndToEndUiTests
             UiReport.Pass("Admin activation completed (admin/admin@0987) and installation became Active.");
             Ui.Screenshot(s, name + "-after-activation");
 
-            Flows.SignIn(s, "owner", "Owner@12345");
+            Flows.SignIn(s, "owner", "SafePass@12345");
             Ui.AssertNoCrash(s);
             UiReport.Pass("Owner sign-in succeeded after activation.");
             Ui.Screenshot(s, name + "-signed-in");
@@ -113,7 +113,7 @@ public sealed class EndToEndUiTests
 
             // Relaunch against same data dir to prove persistence across restart.
             using var s2 = Ui.LaunchAgainstData(name + "-relaunch", dataDir);
-            Flows.SignIn(s2, "owner", "Owner@12345");
+            Flows.SignIn(s2, "owner", "SafePass@12345");
             Flows.OpenNav(s2, "Customers");
             Ui.WaitFor(() => s2.Main.FindFirstDescendant(s2.Cf.ByName("Acme Traders")), TimeSpan.FromSeconds(20), "Customer missing after relaunch.");
             Flows.OpenNav(s2, "Products");

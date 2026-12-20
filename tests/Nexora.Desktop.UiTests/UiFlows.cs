@@ -34,13 +34,13 @@ internal static class Flows
         pwd.Click();
         Wait.UntilInputIsProcessed();
         Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
-        Keyboard.Type("Owner@12345");
+        Keyboard.Type("SafePass@12345");
         Wait.UntilInputIsProcessed();
         var confirm = Ui.ById(s, "Setup.ConfirmPassword");
         confirm.Click();
         Wait.UntilInputIsProcessed();
         Keyboard.TypeSimultaneously(FlaUI.Core.WindowsAPI.VirtualKeyShort.CONTROL, FlaUI.Core.WindowsAPI.VirtualKeyShort.KEY_A);
-        Keyboard.Type("Owner@12345");
+        Keyboard.Type("SafePass@12345");
         Wait.UntilInputIsProcessed();
         Ui.Screenshot(s, "setup-admin-filled");
 
