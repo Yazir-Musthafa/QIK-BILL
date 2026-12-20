@@ -121,7 +121,21 @@ public class QikDataGrid : DataGrid
 
     public bool HasTotals => (bool)GetValue(HasTotalsProperty);
 
-    public override void OnApplyTemplate()
+    /// <summary>
+    /// Layout and template work must never escape into the global dispatcher handler: WPF retries
+    /// ApplyTemplate during Measure, so an escaping exception repeats hundreds of times a second.
+    /// A table is a convenience; failing to decorate it must leave the page usable.
+    /// </summary>
+    private static void Safe(string operation, Action action)
+    {
+        try { action(); }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Debug.WriteLine($"QikDataGrid.{operation}: {exception}");
+        }
+    }
+
+    public override void OnApplyTemplate() => Safe(nameof(OnApplyTemplate), () =>
     {
         base.OnApplyTemplate();
         _footer = GetTemplateChild("PART_Footer") as Grid;
@@ -132,15 +146,18 @@ public class QikDataGrid : DataGrid
         _scroller = GetTemplateChild("DG_ScrollViewer") as ScrollViewer;
         if (_scroller is not null) _scroller.ScrollChanged += OnScrollChanged;
         RebuildFooter();
-    }
+    });
 
     protected override void OnItemsSourceChanged(IEnumerable oldValue, IEnumerable newValue)
     {
         base.OnItemsSourceChanged(oldValue, newValue);
-        if (_view is INotifyCollectionChanged old) old.CollectionChanged -= OnViewChanged;
-        _view = newValue is null ? null : CollectionViewSource.GetDefaultView(newValue);
-        if (_view is INotifyCollectionChanged changed) changed.CollectionChanged += OnViewChanged;
-        ApplyFilter();
+        Safe(nameof(OnItemsSourceChanged), () =>
+        {
+            if (_view is INotifyCollectionChanged old) old.CollectionChanged -= OnViewChanged;
+            _view = newValue is null ? null : CollectionViewSource.GetDefaultView(newValue);
+            if (_view is INotifyCollectionChanged changed) changed.CollectionChanged += OnViewChanged;
+            ApplyFilter();
+        });
     }
 
     protected override void OnSorting(DataGridSortingEventArgs eventArgs)
@@ -249,7 +266,7 @@ public class QikDataGrid : DataGrid
 
     private static string Key(string layoutKey) => "table." + layoutKey;
 
-    private void OnColumnsClick(object sender, RoutedEventArgs e)
+    private void OnColumnsClick(object sender, RoutedEventArgs e) => Safe(nameof(OnColumnsClick), () =>
     {
         var menu = new ContextMenu { PlacementTarget = _columnsButton, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         foreach (var column in Columns.OrderBy(c => c.DisplayIndex))
@@ -271,16 +288,16 @@ public class QikDataGrid : DataGrid
         }
 
         menu.IsOpen = true;
-    }
+    });
 
-    private void OnScrollChanged(object sender, ScrollChangedEventArgs e)
+    private void OnScrollChanged(object sender, ScrollChangedEventArgs e) => Safe(nameof(OnScrollChanged), () =>
     {
         if (_footer is not null) _footer.Margin = new Thickness(-e.HorizontalOffset, 0, 0, 0);
-    }
+    });
 
-    private void OnViewChanged(object? sender, NotifyCollectionChangedEventArgs e) => RebuildFooter();
+    private void OnViewChanged(object? sender, NotifyCollectionChangedEventArgs e) => Safe(nameof(OnViewChanged), RebuildFooter);
 
-    private void ApplyFilter()
+    private void ApplyFilter() => Safe(nameof(ApplyFilter), () =>
     {
         if (_view is null) return;
         var filter = FilterText;
@@ -288,9 +305,9 @@ public class QikDataGrid : DataGrid
             ? null
             : item => TableRows.Matches(Columns.Where(c => c.Visibility == Visibility.Visible).Select(c => TableRows.CellText(ValueOf(item, c))), filter);
         RebuildFooter();
-    }
+    });
 
-    private void RebuildFooter()
+    private void RebuildFooter() => Safe(nameof(RebuildFooter), () =>
     {
         var rows = _view?.Cast<object>().ToList() ?? [];
         SetValue(RowCountTextKey, rows.Count == 1 ? "1 row" : $"{rows.Count} rows");
@@ -326,7 +343,7 @@ public class QikDataGrid : DataGrid
             Grid.SetColumn(cell, _footer.ColumnDefinitions.Count - 1);
             _footer.Children.Add(cell);
         }
-    }
+    });
 
     private static object? ValueOf(object item, DataGridColumn column)
     {

@@ -46,7 +46,8 @@ public partial class App : System.Windows.Application
                 .MinimumLevel.Information()
                 .WriteTo.File(new JsonFormatter(), Path.Combine(dataDirectory, "logs", "qiksuite-.jsonl"),
                     rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14,
-                    fileSizeLimitBytes: 5 * 1024 * 1024, rollOnFileSizeLimit: true)
+                    fileSizeLimitBytes: 5 * 1024 * 1024, rollOnFileSizeLimit: true,
+                    flushToDiskInterval: TimeSpan.FromSeconds(2))
                 .CreateLogger();
 
             DispatcherUnhandledException += OnDispatcherUnhandledException;
@@ -76,9 +77,9 @@ public partial class App : System.Windows.Application
         }
         catch (Exception exception)
         {
-            // Exception messages can contain paths, entered values or connection strings.
-            // Log only the type and a controlled operation name, never credentials or business data.
-            Log.Fatal("Startup failed; error type {ErrorType}", exception.GetType().FullName);
+            // Startup failures are almost always resource/dictionary or permission problems. The full
+            // exception (with inner chain) is needed to identify them; no business data is involved.
+            Log.Fatal("Startup failed: {Exception}", exception.ToString());
             MessageBox.Show("QIK Suite could not start. Check that your Windows user can write to its local application-data folder, " +
                 "close other QIK Suite windows, and try again. Your existing company data has not been intentionally removed.",
                 "QIK Suite could not start", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -90,7 +91,13 @@ public partial class App : System.Windows.Application
     public static IServiceCollection ConfigureServices(string databasePath)
     {
         var services = new ServiceCollection();
-        services.AddLogging(builder => builder.AddSerilog(dispose: false));
+        services.AddLogging(builder =>
+        {
+            builder.AddSerilog(dispose: false);
+            // EF logs every SQL statement at Information. That is useful during development but
+            // floods the Windows log in Release and hides real errors.
+            builder.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Warning);
+        });
         services.AddNexoraApplication();
         services.AddNexoraAccounting();
         services.AddNexoraInfrastructure(new SqliteDatabaseProvider(databasePath));
@@ -134,11 +141,38 @@ public partial class App : System.Windows.Application
     }
 
     private int _fatalDialogShown;
+    private readonly object _failureGate = new();
+    private readonly HashSet<string> _reportedFailures = [];
+    private int _repeatCount;
+    private DateTimeOffset _lastFailureLog;
 
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        Log.Error("Unhandled interface error; error type {ErrorType}; stack trace {StackTrace}", e.Exception.GetType().FullName, e.Exception.StackTrace);
+        var exception = e.Exception;
         e.Handled = true;
+
+        // A broken template is retried by WPF dozens of times a second during layout. Log every
+        // distinct failure in full once (including the inner exception chain, which carries the
+        // missing resource/dictionary name), then only a throttled summary. Otherwise the log grows
+        // by megabytes per second and the useful first error is lost between repeats.
+        var signature = exception.GetType().FullName + "|" + exception.Message + "|" +
+            (exception.StackTrace?.Split('\n').FirstOrDefault() ?? "");
+        bool first;
+        int repeats;
+        lock (_failureGate)
+        {
+            first = _reportedFailures.Add(signature);
+            repeats = first ? 0 : ++_repeatCount;
+        }
+
+        if (first || DateTimeOffset.UtcNow - _lastFailureLog > TimeSpan.FromSeconds(5))
+        {
+            if (first)
+                Log.Error("Unhandled interface error (full exception and inner chain): {Exception}", exception.ToString());
+            else
+                Log.Warning("Repeated interface error; count {Count}; {Exception}", repeats, exception.ToString());
+            _lastFailureLog = DateTimeOffset.UtcNow;
+        }
 
         // One unexpected UI error must never be allowed to spawn hundreds of modal dialogs.
         if (Interlocked.Exchange(ref _fatalDialogShown, 1) != 0) return;
@@ -146,26 +180,33 @@ public partial class App : System.Windows.Application
         try
         {
             MessageBox.Show("QIK Suite encountered an unexpected error and must close. Reopen the application and retry your last action. " +
-                "If the problem continues, contact your administrator with the time of the error.",
+                "If the problem continues, send the log in %LOCALAPPDATA%\\QIKSuite\\logs to your administrator.",
                 "QIK Suite needs to close", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         catch
         {
             // The message box itself can fail while the dispatcher is unwinding; logging above is enough.
         }
+
+        Log.CloseAndFlush();
         Shutdown(1);
+
+        // If a stuck layout loop keeps the dispatcher alive, make sure the process really exits
+        // instead of leaving a dialog behind while it burns CPU and memory.
+        var escape = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Send,
+            (_, _) => Environment.Exit(1), Dispatcher.CurrentDispatcher);
+        escape.Start();
     }
 
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Log.Error("Unobserved background error; error type {ErrorType}", e.Exception.GetType().FullName);
+        Log.Error("Unobserved background error: {Exception}", e.Exception.ToString());
         e.SetObserved();
     }
 
     private static void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
-        Log.Fatal("Process terminated after an unhandled error; error type {ErrorType}",
-            e.ExceptionObject.GetType().FullName);
+        Log.Fatal("Process terminated after an unhandled error: {Exception}", e.ExceptionObject.ToString());
         Log.CloseAndFlush();
     }
 

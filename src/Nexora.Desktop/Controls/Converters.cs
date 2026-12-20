@@ -25,6 +25,16 @@ public sealed class VisibleWhenConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>Empty or null value → Visible. Used for the grid's filter placeholder.</summary>
+public sealed class EmptyToVisibleConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is null || value is string { Length: 0 } ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>Non-empty string → true. Used to flag inputs that have a validation message.</summary>
 public sealed class HasTextConverter : IValueConverter
 {

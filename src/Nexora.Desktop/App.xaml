@@ -13,6 +13,7 @@
         <ResourceDictionary Source="/QIKSuite;component/Views/ViewTemplates.xaml" />
       </ResourceDictionary.MergedDictionaries>
       <controls:VisibleWhenConverter x:Key="VisibleWhen" />
+      <controls:EmptyToVisibleConverter x:Key="VisibleWhenEmpty" />
       <controls:HasTextConverter x:Key="HasText" />
       <controls:InverseBoolConverter x:Key="Inverse" />
       <controls:AllTrueToVisibilityConverter x:Key="AllTrue" />

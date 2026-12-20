@@ -751,12 +751,14 @@
                 <TextBlock Style="{StaticResource Text.Icon}" FontSize="{StaticResource IconSizeSmall}" Text="&#xE71C;" HorizontalAlignment="Left"
                            Margin="10,0,0,0" Foreground="{DynamicResource TextSecondaryBrush}" IsHitTestVisible="False" />
                 <TextBlock x:Name="Hint" Text="Filter rows" Foreground="{DynamicResource TextSecondaryBrush}" Margin="29,0,0,0"
-                           VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" />
+                           VerticalAlignment="Center" IsHitTestVisible="False"
+                           Visibility="{Binding FilterText, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource VisibleWhenEmpty}}" />
               </Grid>
             </DockPanel>
             <Border x:Name="Footer" DockPanel.Dock="Bottom" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,1,1"
                     Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="0,0,6,6" Margin="0,-6,0,0" Padding="1,12,1,6"
-                    ClipToBounds="True" Visibility="Collapsed">
+                    ClipToBounds="True"
+                    Visibility="{Binding HasTotals, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource VisibleWhen}}">
               <Grid x:Name="PART_Footer" HorizontalAlignment="Left" />
             </Border>
             <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
@@ -792,14 +794,6 @@
               </ScrollViewer>
             </Border>
           </DockPanel>
-          <ControlTemplate.Triggers>
-            <Trigger Property="FilterText" Value="">
-              <Setter TargetName="Hint" Property="Visibility" Value="Visible" />
-            </Trigger>
-            <Trigger Property="HasTotals" Value="True">
-              <Setter TargetName="Footer" Property="Visibility" Value="Visible" />
-            </Trigger>
-          </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
